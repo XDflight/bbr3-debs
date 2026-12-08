@@ -11230,7 +11230,7 @@ index 01e6a1f7a49e..e1a8a3c6b6c6 100644
 +# Build configuration
 +!/.config
 diff --git a/drivers/gpu/drm/amd/display/dc/dml2_0/dml21/inc/bounding_boxes/utm_qos_model_dchub_v2.h b/drivers/gpu/drm/amd/display/dc/dml2_0/dml21/inc/bounding_boxes/utm_qos_model_dchub_v2.h
-index ebca5ddda284..39df427a9ee7 100644
+index 32049c17c080..e7fd0ef4212c 100644
 --- a/drivers/gpu/drm/amd/display/dc/dml2_0/dml21/inc/bounding_boxes/utm_qos_model_dchub_v2.h
 +++ b/drivers/gpu/drm/amd/display/dc/dml2_0/dml21/inc/bounding_boxes/utm_qos_model_dchub_v2.h
 @@ -3,6 +3,7 @@
@@ -11241,51 +11241,6 @@ index ebca5ddda284..39df427a9ee7 100644
  #include "utm_qos_model_types.h"
  
  struct utm_qos_model_dchub_memory_path_latency_v2 {
-@@ -63,22 +64,22 @@ static inline void dchub_v2_get_sop_total_available_bandwidth_KBps(
- 	uint64_t dram_available_bandwidth_KBps_urgent;
- 	uint64_t fabric_available_bandwidth_KBps_urgent;
- 
--	dram_available_bandwidth_KBps_nominal = (uint64_t) sop->uclk_khz
-+	dram_available_bandwidth_KBps_nominal = div_u64((uint64_t)sop->uclk_khz
- 			* socbb->dram_channel_count
- 			* socbb->dram_channel_width_bytes
- 			* socbb->dram_transactions_per_clock
--			* socbb->dram_derate_percent_nominal / 100;
--	dram_available_bandwidth_KBps_urgent = (uint64_t) sop->uclk_khz
-+			* socbb->dram_derate_percent_nominal, 100);
-+	dram_available_bandwidth_KBps_urgent = div_u64((uint64_t)sop->uclk_khz
- 			* socbb->dram_channel_count
- 			* socbb->dram_channel_width_bytes
- 			* socbb->dram_transactions_per_clock
--			* socbb->dram_derate_percent_urgent / 100;
--	fabric_available_bandwidth_KBps_nominal = (uint64_t) sop->fclk_khz
-+			* socbb->dram_derate_percent_urgent, 100);
-+	fabric_available_bandwidth_KBps_nominal = div_u64((uint64_t)sop->fclk_khz
- 			* socbb->fabric_datapath_to_dcn_data_return_bytes
--			* socbb->fabric_derate_percent_nominal / 100;
--	fabric_available_bandwidth_KBps_urgent = (uint64_t) sop->fclk_khz
-+			* socbb->fabric_derate_percent_nominal, 100);
-+	fabric_available_bandwidth_KBps_urgent = div_u64((uint64_t)sop->fclk_khz
- 			* socbb->fabric_datapath_to_dcn_data_return_bytes
--			* socbb->fabric_derate_percent_urgent / 100;
-+			* socbb->fabric_derate_percent_urgent, 100);
- 
- 	total_available_bandwidth->nominal_bandwidth_KBps =
- 			dram_available_bandwidth_KBps_nominal < fabric_available_bandwidth_KBps_nominal ?
-@@ -112,9 +113,11 @@ static inline bool dchub_v2_is_qos_bandwidth_supported_by_sop(
- 	nominal_available_bandwidth_KBps = available_bandwidth.nominal_bandwidth_KBps;
- 	urgent_available_bandwidth_KBps = available_bandwidth.urgent_bandwidth_KBps;
- 
--	if ((nominal_available_bandwidth_KBps * nominal_utm_budget_percent / 100) < qos_bandwidth->nominal_bandwidth_KBps)
-+	if (div_u64(nominal_available_bandwidth_KBps * nominal_utm_budget_percent, 100) <
-+			qos_bandwidth->nominal_bandwidth_KBps)
- 		return false;
--	else if ((urgent_available_bandwidth_KBps * urgent_utm_budget_percent / 100) < qos_bandwidth->urgent_bandwidth_KBps)
-+	else if (div_u64(urgent_available_bandwidth_KBps * urgent_utm_budget_percent, 100) <
-+			qos_bandwidth->urgent_bandwidth_KBps)
- 		return false;
- 	else
- 		return true;
 diff --git a/include/linux/tcp.h b/include/linux/tcp.h
 index ed9c668f9b4b..b0d48cbbfc02 100644
 --- a/include/linux/tcp.h
@@ -11771,10 +11726,10 @@ index 791e15063237..4f2c7bca2e5f 100644
  	.undo_cwnd = bpf_tcp_ca_undo_cwnd,
  	.sndbuf_expand = bpf_tcp_ca_sndbuf_expand,
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 338c30c65dad..698f8765860a 100644
+index de95bc5e9c9b..f3e37e3bbbbc 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -3496,6 +3496,7 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -3498,6 +3498,7 @@ int tcp_disconnect(struct sock *sk, int flags)
  	tp->rx_opt.num_sacks = 0;
  	tp->rcv_ooopack = 0;
  	tp->rcv_collapse_credit = 0;
@@ -11782,7 +11737,7 @@ index 338c30c65dad..698f8765860a 100644
  
  
  	/* Clean up fastopen related fields */
-@@ -4281,6 +4282,8 @@ void tcp_get_info(struct sock *sk, struct tcp_info *info)
+@@ -4283,6 +4284,8 @@ void tcp_get_info(struct sock *sk, struct tcp_info *info)
  		info->tcpi_options |= TCPI_OPT_ECN;
  	if (tp->ecn_flags & TCP_ECN_SEEN)
  		info->tcpi_options |= TCPI_OPT_ECN_SEEN;
