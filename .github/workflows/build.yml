@@ -189,7 +189,7 @@ jobs:
         with:
           draft: false
           prerelease: false
-          make_latest: "false"
+          make_latest: "${{ matrix.arch == 'amd64' && matrix.branch == 'linux-rolling-stable' }}"
           files: ../linux-*.deb
           target_commitish: ${{ matrix.branch == 'v3' && matrix.branch || 'build' }}
           tag_name: ${{ env.TAG_NAME }}
